@@ -66,14 +66,23 @@ const FACTS = [
 const PROJECTS = [
   {
     num: "001",
+    folder: "autonomous-recycling-rover",
     title: "Autonomous Recycling Rover",
-    label: "ECE 3331 Robotics Project Lab · Team of 3",
-    status: "Building now",
+    label: "ECE 3331 Robotics Project Lab \u00b7 Team of 3",
+    status: "Complete",
     description:
-      "A rover that finds, sorts and drops colored M8 washers on its own. I own sensor bring up and drivers for all five sensing subsystems: TCS3200 color ID, HC SR04 ultrasonic obstacle avoidance, QRE1113 boundary detection, inductive metal confirmation and TSOP38238 IR beacon reception. I also built a desktop hardware simulator and test harness (19 of 19 tests passing) to check driver logic before parts arrived, and level shifted 5 V echo lines to 3.3 V to protect the Pico.",
-    tags: ["Raspberry Pi Pico", "MicroPython", "Sensor drivers", "Test harness"],
-    images: [],
-    link: "",
+      "A rover that finds steel washers, reads the colour painted on them, collects only the matching ones with an electromagnet and drops them at an infrared beacon. I owned the sensing subsystem end to end: three HC SR04 ultrasonic rangefinders with their 5 V echo lines divided to 3.3 V to protect the Pico, two QRE1113 reflectance sensors for the foil boundary, a TCS3200 read differentially so room light cancels out of every measurement, and a 38 kHz receiver behind a metal shroud that turns a presence sensor into a bearing sensor. Colour classification was correct in 100 of 100 bench trials at 99 percent confidence. The chassis was released the night before demo day, so rather than stop I built a 3D simulation of the arena and the control logic, and running it found three faults the hardware never got far enough to reveal. Open this card to run it in your browser.",
+    tags: ["Raspberry Pi Pico", "MicroPython", "TCS3200", "HC-SR04", "QRE1113", "IR beacon homing", "Sensor calibration", "Three.js"],
+    images: [
+      "projects/autonomous-recycling-rover/cover.jpg",
+      "projects/autonomous-recycling-rover/2.jpg",
+      "projects/autonomous-recycling-rover/3.jpg",
+      "projects/autonomous-recycling-rover/4.jpg",
+      "projects/autonomous-recycling-rover/5.jpg",
+      "projects/autonomous-recycling-rover/6.jpg",
+      "projects/autonomous-recycling-rover/7.jpg",
+    ],
+    link: "https://rishadrenegade.github.io/sim/rover/",
   },
   {
     num: "002",
