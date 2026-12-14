@@ -1,524 +1,176 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Rover Control Logic Simulation &middot; Rishad</title>
-<meta name="description" content="Interactive 3D simulation of the sensing and control logic for the ECE 3331 Autonomous Recycling Rover. Runs the same state machine that was verified on the bench.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Md Maksudul Haque Rishad · Portfolio</title>
+<meta name="description" content="Md Maksudul Haque Rishad, Computer Engineering student at Texas Tech University focused on embedded firmware, sensors and in vehicle networks.">
+<link rel="canonical" href="https://rishadrenegade.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rishadrenegade.github.io/">
+<meta property="og:title" content="Md Maksudul Haque Rishad · Computer Engineering Portfolio">
+<meta property="og:description" content="Computer Engineering student at Texas Tech University. Embedded firmware, sensor drivers and robotics projects.">
+<meta property="og:image" content="https://rishadrenegade.github.io/images/og-cover-hd.jpg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1254">
+<meta name="theme-color" content="#E7E9EA">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Md Maksudul Haque Rishad portfolio cover">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rishadrenegade.github.io/images/og-cover-hd.jpg">
+<meta name="author" content="Md Maksudul Haque Rishad">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{
-  /* same tokens as the portfolio site */
-  --bg:#E7E9EA; --panel:#F4F5F5; --ink:#1E232A; --mute:#5B6470; --line:#C8CDD2;
-  --acc:#0E7490; --neon:#22D3EE; --gunmetal:#2E333B;
-  --good:#15803D; --warn:#A16207; --bad:#B91C1C;
-  --cyan:#0E7490; --yellow:#8A7407; --magenta:#A21C72;
-  --floor:#C3CAD3; --tape:#8E96A4;
-  --head:"Archivo",system-ui,sans-serif;
-  --body:"DM Sans",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:light;
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);
-  display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
-
-/* ---------------------------------------------------------- top bar */
-header{flex:none;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
-  background:var(--gunmetal);color:#E7E9EA;
-  padding-block:11px;
-  padding-left:max(18px,env(safe-area-inset-left,0px));
-  padding-right:max(18px,env(safe-area-inset-right,0px))}
-header .home{font-family:var(--mono);font-size:12px;letter-spacing:.06em;
-  color:#C3CAD3;text-decoration:none;border:1px solid #4A515B;border-radius:7px;
-  padding:5px 10px;white-space:nowrap}
-header .home:hover{border-color:var(--neon);color:var(--neon)}
-header .ttl{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:-.01em}
-header .ttl span{display:block;font-family:var(--body);font-weight:400;
-  font-size:11.5px;color:#9BA3AD;letter-spacing:0}
-header nav{margin-left:auto;display:flex;gap:14px}
-header nav a{font-size:12.5px;color:#C3CAD3;text-decoration:none;white-space:nowrap}
-header nav a:hover{color:var(--neon)}
-
-#wrap{flex:1;display:flex;min-height:0;width:100%}
-#view{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;background:var(--bg)}
-#view canvas{display:block;width:100%;height:100%}
-#hint{position:absolute;left:0;right:0;bottom:8px;text-align:center;
-  font-size:11px;color:var(--mute);pointer-events:none;opacity:.85}
-#hud{width:330px;flex:none;background:var(--panel);border-left:1px solid var(--line);
-  overflow-y:auto;padding-block:20px;
-  padding-left:max(18px,env(safe-area-inset-left,0px));
-  padding-right:max(18px,env(safe-area-inset-right,0px))}
-h1{font-family:var(--head);font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
-.sub{font-size:12px;color:var(--mute);margin:3px 0 16px}
-#clock{font-family:var(--mono);font-size:13px;color:var(--mute);margin-bottom:8px}
-#state{border:1px solid var(--acc);border-radius:9px;padding:9px 12px;
-  font-family:var(--head);font-weight:700;font-size:15px;color:var(--acc);letter-spacing:.04em}
-#note{font-size:12px;color:var(--mute);margin:9px 0 18px;min-height:30px;line-height:1.45}
-h2{font-family:var(--head);font-size:10.5px;font-weight:700;color:var(--mute);
-  letter-spacing:.09em;margin:0 0 9px;text-transform:uppercase}
-.row{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:13px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none;
-  transition:background .12s}
-.row.on .dot{background:var(--good)}
-.row .nm{color:var(--mute);transition:color .12s}
-.row.on .nm{color:var(--ink)}
-.row .v{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
-#carry{font-family:var(--head);font-size:16px;font-weight:700;margin:2px 0 4px}
-.tiny{font-size:11.5px;color:var(--mute);font-family:var(--mono)}
-.sec{margin-top:20px}
-.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-button{font:inherit;font-size:12.5px;font-weight:500;color:var(--ink);
-  background:transparent;border:1px solid var(--line);border-radius:8px;
-  padding:7px 12px;cursor:pointer}
-button:hover{border-color:var(--acc);color:var(--acc)}
-.leg{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:12px;color:var(--mute)}
-.sw{width:10px;height:10px;border-radius:50%;flex:none}
-.note-foot{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:6px}
-@media (max-width:760px){
-  /* on a phone the panel reads better below the arena, with the page scrolling */
-  body{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
-  #wrap{flex-direction:column}
-  #view{flex:none;height:56vh;min-height:300px}
-  #hud{width:100%;border-left:none;border-top:1px solid var(--line);overflow:visible}
-  header nav{margin-left:0;width:100%}
-}
-</style>
+<link rel="stylesheet" href="style.css?v=20261125g">
 </head>
 <body>
+<div id="traceLayer" aria-hidden="true"></div>
 
-<header>
-  <a class="home" href="../../">&larr; Portfolio</a>
-  <div class="ttl">Autonomous Recycling Rover<span>Control logic simulation, ECE 3331</span></div>
-  <nav>
-    <a href="https://github.com/rishadrenegade/automatic-washer-collector-rover" target="_blank" rel="noopener">Firmware</a>
-    <a href="https://youtu.be/CvJguzt9nAI" target="_blank" rel="noopener">Video</a>
+<header class="nav">
+  <a href="#home" class="logo"><span class="logo-gear"></span>RISHAD<span class="logo-dim">.dev</span></a>
+  <nav class="menu" id="menu">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#cad">Bench</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#certificates">Certificates</a>
+    <a href="#contact">Contact</a>
   </nav>
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
 </header>
 
-<div id="wrap">
-  <div id="view"><div id="hint">drag to orbit &middot; scroll to zoom</div></div>
-  <aside id="hud">
-    <h1>Sensing subsystem</h1>
-    <div class="sub">Live simulation of the arena, the sensors and the state machine</div>
-    <div id="clock">t = 00.00 s</div>
-    <div id="state">SEARCH</div>
-    <div id="note">sweeping for metal</div>
-    <div class="sec"><h2>Sensors</h2><div id="rows"></div></div>
-    <div class="sec"><h2>Payload</h2>
-      <div id="carry">nothing</div>
-      <div class="tiny" id="tally">deposited 0 &middot; rejected 0</div></div>
-    <div class="sec"><h2>Legend</h2>
-      <div class="leg"><span class="sw" style="background:var(--cyan)"></span>cyan bucket</div>
-      <div class="leg"><span class="sw" style="background:var(--yellow)"></span>yellow bucket</div>
-      <div class="leg"><span class="sw" style="background:var(--magenta)"></span>magenta bucket, target</div></div>
-    <div class="sec"><h2>Controls</h2>
+<aside class="gears" id="gears" aria-label="Section tracker"></aside>
+
+<main>
+  <!-- HERO -->
+  <section class="hero band" id="home" data-name="Home">
+    <div class="hero-text">
+      <p class="eyebrow" id="tagline"></p>
+      <h1 class="hero-name"><span id="firstName"></span><span id="lastName"></span></h1>
+      <p class="hero-sub"><span id="subtitle"></span><br><span id="grad" class="grad"></span></p>
+      <p class="hero-intro" id="intro"></p>
       <div class="btns">
-        <button id="pp">Pause</button><button id="rs">Restart</button>
-        <button id="sp">Speed 1x</button><button id="cam">Top view</button>
-      </div></div>
-    <div class="sec"><h2>About</h2>
-      <p class="note-foot">Every sensor is modelled at its real mounting offset on the
-      chassis, including the 26 degree infrared acceptance cone set by the shroud and the
-      two scan confirmation on the ultrasonics. The state machine is the one that was
-      verified on the bench; running it here is what exposed three faults in it that the
-      hardware never got far enough to reveal.</p></div>
-  </aside>
+        <a href="#projects" class="btn btn-solid">View projects</a>
+        <button type="button" class="btn btn-line js-resume" aria-haspopup="dialog">Request resume</button>
+        <a href="#contact" class="btn btn-line">Contact</a>
+        <a id="heroLinkedin" href="https://www.linkedin.com/in/rishadmhaque/" class="btn btn-line btn-in" target="_blank" rel="noopener" aria-label="LinkedIn profile">LinkedIn<span class="arr">↗</span></a>
+      </div>
+    </div>
+
+    <figure class="drawing">
+      <div class="plasma" aria-hidden="true"><canvas id="plasma"></canvas></div>
+      <div class="float"><img id="photo" alt="Portrait of Md Maksudul Haque Rishad"></div>
+    </figure>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="band" id="about" data-name="About">
+    <p class="eyebrow num">01 · About</p>
+    <div class="about-grid">
+      <div>
+        <h2 class="big" id="aboutHeading"></h2>
+        <div id="aboutText" class="prose"></div>
+        <h3 class="mini">Focus areas</h3>
+        <ul class="focus" id="focus"></ul>
+      </div>
+      <aside class="facts card" id="facts"></aside>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="band band-dark" id="projects" data-name="Projects">
+    <p class="eyebrow num">02 · Selected projects</p>
+    <div class="spotlight" id="spotlight"></div>
+    <h2 class="big">Things I've built</h2>
+    <div class="projects" id="projectList"></div>
+    <h3 class="mini">Other projects</h3>
+    <div class="others" id="otherList"></div>
+  </section>
+
+  <!-- CAD WORK -->
+  <section class="band" id="cad" data-name="Bench">
+    <p class="eyebrow num">03 · On the bench</p>
+    <div class="cad-head">
+      <h2 class="big">Wired, flashed, tested</h2>
+      <div class="cad-filter" id="cadFilter"></div>
+    </div>
+    <div class="cad-grid" id="cadList"></div>
+    <div class="cad-more"><button class="btn btn-line" id="cadMore" hidden>Show all builds</button></div>
+  </section>
+
+  <!-- SKILLS -->
+  <section class="band" id="skills" data-name="Skills">
+    <p class="eyebrow num">04 · Skills</p>
+    <h2 class="big">What I work with</h2>
+    <div class="skill-grid" id="skillList"></div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section class="band" id="experience" data-name="Experience">
+    <p class="eyebrow num">05 · Experience</p>
+    <h2 class="big">Where I've worked</h2>
+    <div class="exp-grid">
+      <ol class="timeline" id="expList"></ol>
+    </div>
+  </section>
+
+  <!-- CERTIFICATES -->
+  <section class="band" id="certificates" data-name="Certificates">
+    <p class="eyebrow num">06 · Certificates</p>
+    <h2 class="big">Certified and counting</h2>
+    <div class="cert-grid" id="certList"></div>
+    <div class="cad-more"><button class="btn btn-line" id="certMore" hidden>Show more certificates</button></div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="band contact" id="contact" data-name="Contact">
+    <p class="eyebrow num">07 · Contact</p>
+    <h2 class="huge">Let's build<br>something <em>together</em></h2>
+    <p class="contact-sub">Open to Summer 2027 embedded or firmware internships and Fall 2027 co ops, especially in vehicle networks, sensing and robotics.</p>
+    <div class="btns">
+      <a id="emailBtn" class="btn btn-solid">Email me</a>
+      <a id="linkedinBtn" class="btn btn-line btn-arrow" target="_blank" rel="noopener">LinkedIn <span class="arr">↗</span></a>
+      <a id="githubBtn" href="https://github.com/rishadrenegade" class="btn btn-line btn-arrow" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+      <button type="button" class="btn btn-line js-resume" aria-haspopup="dialog">Request resume</button>
+    </div>
+    <p class="email-text" id="emailText"></p>
+  </section>
+</main>
+
+<div class="modal" id="resumeModal" hidden role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+  <div class="modal-card">
+    <button class="modal-x" id="resumeClose" aria-label="Close">×</button>
+    <span class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span>
+    <h3 id="resumeTitle">Want my resume?</h3>
+    <p>Message me on LinkedIn or send an email at <b id="resumeEmail">rishadmhaque@gmail.com</b> and I'll send it over. Thanks!</p>
+    <div class="modal-btns">
+      <a class="btn btn-solid" id="resumeLinkedin" target="_blank" rel="noopener">Message on LinkedIn ↗</a>
+      <a class="btn btn-line" id="resumeMail">Send an email</a>
+    </div>
+    <button class="modal-copy" id="resumeCopy">Copy email address</button>
+  </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
-<script>
-/* ------------------------------------------------------------------
-   The simulation. This is a direct port of sim.py, the same model that
-   rendered the video, so the two runs agree step for step.
-   SI units throughout: metres, seconds, radians.
------------------------------------------------------------------- */
-const A=2.44, TAPE_INSET=0.06, TAPE_W=0.048, BUCKET_R=0.115, TARGET='magenta';
-const BUCKETS={yellow:[0.34,0.34], cyan:[0.34,A-0.34], magenta:[A-0.34,A-0.34]};
-const BEACON=BUCKETS[TARGET];
-const V_RUN=0.30, V_CREEP=0.085, W_TURN=1.45;
-const S_LINE_L=[0.098,0.068], S_LINE_R=[0.098,-0.068];
-const S_US_L=[0.100,0.052], S_US_R=[0.100,-0.052], S_US_REAR=[-0.101,0];
-const S_INDUCT=[0.118,0], S_COLOUR=[0.104,0], S_MAGNET=[0.128,0], S_IR=[0.092,0];
-const US_L_AIM=0.52, US_R_AIM=-0.52, US_REAR_AIM=Math.PI;
-const US_MAX=2.00, IR_HALF=26*Math.PI/180, INDUCT_R=0.050, US_TRIP=0.1524;
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous image">‹</button>
+  <figure><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="Next image">›</button>
+</div>
 
-const wrap=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a;};
-function bodyPt(r,o){const c=Math.cos(r.th),s=Math.sin(r.th);
-  return [r.x+o[0]*c-o[1]*s, r.y+o[0]*s+o[1]*c];}
-function onTape(p){const lo=TAPE_INSET,hi=TAPE_INSET+TAPE_W,[x,y]=p;
-  return (x>=lo&&x<=hi)||(x>=A-hi&&x<=A-lo)||(y>=lo&&y<=hi)||(y>=A-hi&&y<=A-lo);}
-function ray(p,ang){const [x,y]=p,c=Math.cos(ang),s=Math.sin(ang);let best=US_MAX;
-  for(const [num,den] of [[0-x,c],[A-x,c],[0-y,s],[A-y,s]]){
-    if(Math.abs(den)>1e-9){const t=num/den; if(t>0&&t<best)best=t;}}
-  for(const k in BUCKETS){const [bx,by]=BUCKETS[k],dx=bx-x,dy=by-y;
-    const proj=dx*c+dy*s; if(proj<=0)continue;
-    const perp2=dx*dx+dy*dy-proj*proj;
-    if(perp2<BUCKET_R*BUCKET_R){const t=proj-Math.sqrt(BUCKET_R*BUCKET_R-perp2);
-      if(t>0&&t<best)best=t;}}
-  return best;}
+<footer class="footer">
+  <span>RISHAD.dev</span>
+  <span class="foot-links">
+    <a id="fLinkedin" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a id="fGithub" href="https://github.com/rishadrenegade" target="_blank" rel="noopener">GitHub ↗</a>
+    <a id="fEmail">Email</a>
+  </span>
+  <span>© <span id="year"></span> Md Maksudul Haque Rishad</span>
+</footer>
 
-function startWashers(){
-  const spec=[[1.06,0.33,'magenta'],[1.71,1.35,'cyan'],[0.87,0.95,'magenta'],
-              [1.24,0.64,'yellow'],[1.86,1.55,'magenta'],[0.48,1.80,'cyan']];
-  return spec.map(([x,y,colour],i)=>({x,y,colour,i,taken:false,deposited:false}));}
-
-function makeRover(){
-  return {x:0.42,y:0.22,th:8*Math.PI/180,v:0,w:0,state:'SEARCH',t:0,ts:0,
-          carrying:null,target:null,rejected:new Set(),sweep:1,esc:0,aim:0,
-          note:'sweeping for metal',deposits:0};}
-
-function sense(r,washers){
-  const pL=bodyPt(r,S_LINE_L), pR=bodyPt(r,S_LINE_R);
-  const pI=bodyPt(r,S_INDUCT), pC=bodyPt(r,S_COLOUR), pM=bodyPt(r,S_MAGNET);
-  const f={lineL:onTape(pL), lineR:onTape(pR),
-    usL:ray(bodyPt(r,S_US_L), r.th+US_L_AIM),
-    usR:ray(bodyPt(r,S_US_R), r.th+US_R_AIM),
-    usRear:ray(bodyPt(r,S_US_REAR), r.th+US_REAR_AIM)};
-  const live=washers.filter(w=>!w.taken&&!w.deposited);
-  const near=(p,rad)=>{let best=null,bd=rad;
-    for(const w of live){const d=Math.hypot(w.x-p[0],w.y-p[1]); if(d<bd){best=w;bd=d;}}
-    return best;};
-  f.induct=near(pI,INDUCT_R);
-  const cw=near(pC,0.030);
-  f.colour=cw?cw.colour:null;
-  f.magnetOver=near(pM,0.035);
-  const pIR=bodyPt(r,S_IR);
-  f.irBearing=wrap(Math.atan2(BEACON[1]-pIR[1],BEACON[0]-pIR[0])-r.th);
-  f.ir=Math.abs(f.irBearing)<IR_HALF;
-  f.beaconRange=Math.hypot(BEACON[0]-pIR[0],BEACON[1]-pIR[1]);
-  return f;}
-
-function control(r,f,dt){
-  const to=(s,n)=>{r.state=s;r.ts=0;r.note=n;};
-  if(r.state!=='BOUNDARY'&&r.state!=='DEPOSIT'&&(f.lineL||f.lineR)){
-    r.esc=0;
-    r.aim=wrap(Math.atan2(A/2-r.y,A/2-r.x)+0.52*r.sweep);
-    r.sweep*=-1;
-    to('BOUNDARY','boundary tape, reversing and turning back inside');}
-  const st=r.state;
-
-  if(st==='SEARCH'){
-    r.v=V_RUN; r.w=0;
-    if(f.induct&&!r.rejected.has(f.induct.i)){
-      r.target=f.induct; to('ALIGN','inductive hit, centring the washer');}
-    else if(Math.min(f.usL,f.usR)<US_TRIP){
-      r.v=V_CREEP; r.w=(f.usR<f.usL)?W_TURN:-W_TURN;
-      r.note='obstacle at '+Math.round(Math.min(f.usL,f.usR)*100)+' cm, steering round it';}
-    else r.note='sweeping for metal';
-  }
-  else if(st==='BOUNDARY'){
-    r.esc+=dt;
-    const err=wrap(r.aim-r.th);
-    if(r.esc<0.55){r.v=-V_RUN;r.w=0;r.note='reversing off the tape';}
-    else if(Math.abs(err)>0.07){r.v=0;r.w=W_TURN*(err>0?1:-1);
-      r.note='turning '+Math.round(Math.abs(err*180/Math.PI))+' deg back into the arena';}
-    else if(f.lineL||f.lineR){r.v=-V_CREEP;r.w=0;r.note='still on tape, easing back';}
-    else to(r.carrying?'HOME':'SEARCH','back inside, resuming');
-  }
-  else if(st==='ALIGN'){
-    const w=r.target;
-    if(!w||w.taken) to('SEARCH','lost it, sweeping again');
-    else{const p=bodyPt(r,S_COLOUR);
-      const d=Math.hypot(w.x-p[0],w.y-p[1]);
-      const b=wrap(Math.atan2(w.y-r.y,w.x-r.x)-r.th);
-      r.v=V_CREEP; r.w=Math.max(-1.1,Math.min(1.1,3.2*b));
-      r.note='centring, '+Math.round(d*1000)+' mm to the colour sensor';
-      if(d<0.012) to('VERIFY','reading colour');}
-  }
-  else if(st==='VERIFY'){
-    r.v=0;r.w=0;
-    if(r.ts>0.75){const c=f.colour;
-      if(c===TARGET) to('PICKUP',c+' confirmed, energising the magnet');
-      else if(c!==null){r.rejected.add(r.target.i);
-        to('SEARCH',c+' is not the target, leaving it');}
-      else to('SEARCH','no colour lock, sweeping again');}
-    else r.note='colour sensor integrating';
-  }
-  else if(st==='PICKUP'){
-    if(r.ts<0.45){r.v=V_CREEP;r.w=0;} else {r.v=0;r.w=0;}
-    if(r.ts>1.55){const w=f.magnetOver||r.target;
-      w.taken=true; r.carrying=w; to('HOME','washer held, homing on the IR beacon');}
-  }
-  else if(st==='HOME'){
-    const b=f.irBearing, rng=f.beaconRange;
-    if(!f.ir){r.v=0;r.w=W_TURN*0.6*(b>0?1:-1);
-      r.note='beacon outside the shroud, spinning to find it';}
-    else if(Math.abs(b)>0.09){r.v=V_CREEP;r.w=Math.max(-1.2,Math.min(1.2,2.6*b));
-      r.note='beacon at '+(b>0?'+':'')+Math.round(b*180/Math.PI)+' deg, correcting';}
-    else {r.v=V_RUN*0.8;r.w=0; r.note='homing, bucket '+Math.round(rng*100)+' cm out';}
-    if(rng<0.42) to('DEPOSIT','at the bucket, turning to back in');
-  }
-  else if(st==='DEPOSIT'){
-    if(r.ts<2.20){r.v=0;r.w=W_TURN;r.note='turning 180 to present the magnet';}
-    else if(f.usRear>0.135){r.v=-V_CREEP;r.w=0;
-      r.note='backing in, rear ultrasonic '+Math.round(f.usRear*100)+' cm';}
-    else{const w=r.carrying;
-      if(w){w.deposited=true;w.taken=false;
-        w.x=BUCKETS[TARGET][0]; w.y=BUCKETS[TARGET][1];
-        r.carrying=null; r.deposits++;}
-      r.v=0;r.w=0;
-      if(r.ts>3.6) to('SEARCH','released, back to sweeping');
-      else r.note='magnet off, washer dropped';}
-  }}
-
-function stepSim(r,washers,dt){
-  const f=sense(r,washers);
-  control(r,f,dt);
-  r.x+=r.v*Math.cos(r.th)*dt;
-  r.y+=r.v*Math.sin(r.th)*dt;
-  r.th=wrap(r.th+r.w*dt);
-  r.x=Math.max(0.08,Math.min(A-0.08,r.x));
-  r.y=Math.max(0.08,Math.min(A-0.08,r.y));
-  r.t+=dt; r.ts+=dt;
-  if(r.carrying){const p=bodyPt(r,S_MAGNET);
-    r.carrying.x=p[0]; r.carrying.y=p[1];}
-  return f;}
-</script>
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-const view=$('view');
-const css=getComputedStyle(document.documentElement);
-const tok=n=>css.getPropertyValue(n).trim();
-const COL={cyan:tok('--cyan')||'#22a7d0', yellow:tok('--yellow')||'#d8c62e',
-           magenta:tok('--magenta')||'#c33a9e'};
-
-const scene=new THREE.Scene();
-const bg=new THREE.Color(tok('--bg')||'#0e1218');
-scene.background=bg; scene.fog=new THREE.Fog(bg,5.5,13);
-const camera=new THREE.PerspectiveCamera(42,1,0.05,60);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-if(THREE.SRGBColorSpace) renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-view.appendChild(renderer.domElement);
-
-scene.add(new THREE.HemisphereLight(0xcfe0ff,0x33404f,1.05));
-const sun=new THREE.DirectionalLight(0xffffff,1.45);
-sun.position.set(2.4,3.6,1.5); sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-const sc=sun.shadow.camera;
-sc.left=-2.2; sc.right=2.2; sc.top=2.2; sc.bottom=-2.2; sc.near=0.5; sc.far=10;
-scene.add(sun); scene.add(sun.target);
-sun.target.position.set(A/2,0,A/2);
-
-const mat=(c,o={})=>new THREE.MeshStandardMaterial(
-  Object.assign({color:new THREE.Color(c),roughness:0.72,metalness:0.05},o));
-
-// ------------------------------------------------------------- arena
-const floor=new THREE.Mesh(new THREE.BoxGeometry(A,0.02,A),
-                           mat(tok('--floor')||'#c3c9d4',{roughness:0.95}));
-floor.position.set(A/2,-0.01,A/2); floor.receiveShadow=true; scene.add(floor);
-
-// foil boundary tape, the line sensors' target
-const tapeM=mat(tok('--tape')||'#8e96a4',{roughness:0.35,metalness:0.55});
-const mid=TAPE_INSET+TAPE_W/2, span=A-2*mid;
-[[A/2,mid,A,TAPE_W],[A/2,A-mid,A,TAPE_W],
- [mid,A/2,TAPE_W,span],[A-mid,A/2,TAPE_W,span]].forEach(([cx,cy,w,d])=>{
-  const t=new THREE.Mesh(new THREE.BoxGeometry(w,0.003,d),tapeM);
-  t.position.set(cx,0.002,cy); t.receiveShadow=true; scene.add(t);});
-
-// buckets
-for(const k in BUCKETS){
-  const [bx,by]=BUCKETS[k];
-  const b=new THREE.Mesh(new THREE.CylinderGeometry(BUCKET_R,BUCKET_R*0.90,0.145,32,1,true),
-                         mat(COL[k],{side:THREE.DoubleSide,roughness:0.55}));
-  b.position.set(bx,0.0725,by); b.castShadow=true; scene.add(b);
-  const inner=new THREE.Mesh(new THREE.CircleGeometry(BUCKET_R*0.90,32),
-                             mat('#0b0e13',{roughness:1}));
-  inner.rotation.x=-Math.PI/2; inner.position.set(bx,0.012,by); scene.add(inner);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(BUCKET_R,0.006,8,32),mat(COL[k]));
-  rim.rotation.x=Math.PI/2; rim.position.set(bx,0.145,by); scene.add(rim);
-}
-// the IR beacon sits on the target bucket, which is why homing ends there
-const beacon=new THREE.Mesh(new THREE.SphereGeometry(0.030,16,12),
-  new THREE.MeshBasicMaterial({color:0xff5a4d}));
-beacon.position.set(BEACON[0],0.172,BEACON[1]); scene.add(beacon);
-const halo=new THREE.Mesh(new THREE.SphereGeometry(0.055,16,12),
-  new THREE.MeshBasicMaterial({color:0xff5a4d,transparent:true,opacity:0.22}));
-halo.position.copy(beacon.position); scene.add(halo);
-
-// ------------------------------------------------------------ washers
-let washers=startWashers(), washerMesh=[];
-const washerGeo=new THREE.TorusGeometry(0.0115,0.0042,8,20);
-function buildWashers(){
-  washerMesh.forEach(m=>scene.remove(m)); washerMesh=[];
-  washers.forEach(w=>{
-    const m=new THREE.Mesh(washerGeo,mat(COL[w.colour],{metalness:0.35,roughness:0.45}));
-    m.rotation.x=Math.PI/2; m.castShadow=true; scene.add(m); washerMesh.push(m);});
-}
-buildWashers();
-
-// -------------------------------------------------------------- rover
-const rover=new THREE.Group(); scene.add(rover);
-function panel(w,h,d,c,y,z=0,x=0){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
-  m.position.set(x,y,z); m.castShadow=true; rover.add(m); return m;}
-panel(0.203,0.075,0.165,'#2b3545',0.055);
-panel(0.118,0.024,0.118,'#48566c',0.102,0,-0.012);
-for(const dz of [0.090,-0.090]) for(const dx of [0.062,-0.062]){
-  const wm=new THREE.Mesh(new THREE.CylinderGeometry(0.029,0.029,0.020,16),mat('#11161e'));
-  wm.rotation.x=Math.PI/2; wm.position.set(dx,0.030,dz); wm.castShadow=true; rover.add(wm);}
-// sensor pips, lit when that sensor is reading
-const pipGeo=new THREE.SphereGeometry(0.011,10,8);
-const pipOff=new THREE.Color(tok('--line')||'#27303d');
-const pipOn=new THREE.Color(tok('--good')||'#5fe08a');
-function pip(off){
-  const m=new THREE.Mesh(pipGeo,new THREE.MeshBasicMaterial({color:pipOff.clone()}));
-  m.position.set(off[0],0.020,-off[1]); rover.add(m); return m;}
-const pLineL=pip(S_LINE_L), pLineR=pip(S_LINE_R),
-      pCol=pip(S_COLOUR), pInd=pip(S_INDUCT);
-const magnet=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.016,14),
-                            mat('#6b7687',{metalness:0.6,roughness:0.35}));
-magnet.position.set(S_MAGNET[0],0.016,0); rover.add(magnet);
-const held=new THREE.Mesh(washerGeo,mat('#888'));
-held.rotation.x=Math.PI/2; held.visible=false; rover.add(held);
-
-// IR reception cone, drawn only while the beacon is inside the foil shroud
-const coneMat=new THREE.MeshBasicMaterial({color:0xffcf3f,transparent:true,
-  opacity:0.13,side:THREE.DoubleSide,depthWrite:false});
-const cone=new THREE.Mesh(new THREE.BufferGeometry(),coneMat);
-cone.frustumCulled=false; scene.add(cone);
-function setCone(r,f){
-  if(!f.ir){cone.visible=false; return;}
-  cone.visible=true;
-  const p=bodyPt(r,S_IR), rr=Math.min(f.beaconRange,1.15);
-  const a1=r.th-IR_HALF, a2=r.th+IR_HALF, y=0.115;
-  const v=new Float32Array([
-    p[0],y,p[1],
-    p[0]+rr*Math.cos(a1),y,p[1]+rr*Math.sin(a1),
-    p[0]+rr*Math.cos(a2),y,p[1]+rr*Math.sin(a2)]);
-  cone.geometry.setAttribute('position',new THREE.BufferAttribute(v,3));
-  cone.geometry.computeBoundingSphere();}
-
-// trail
-const TRAIL_MAX=9000;
-const trailGeo=new THREE.BufferGeometry();
-trailGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRAIL_MAX*3),3));
-trailGeo.setDrawRange(0,0);
-scene.add(new THREE.Line(trailGeo,new THREE.LineBasicMaterial(
-  {color:new THREE.Color(tok('--acc')||'#4da3ff'),transparent:true,opacity:0.8})));
-let trailFill=0;
-function pushTrail(x,z){
-  if(trailFill>=TRAIL_MAX) return;
-  const a=trailGeo.attributes.position;
-  a.array[trailFill*3]=x; a.array[trailFill*3+1]=0.006; a.array[trailFill*3+2]=z;
-  trailFill++; a.needsUpdate=true; trailGeo.setDrawRange(0,trailFill);}
-
-// ---------------------------------------------------------------- HUD
-const ROWS=[['lineL','Line left'],['lineR','Line right'],
-            ['usL','Ultrasonic left'],['usR','Ultrasonic right'],
-            ['usRear','Ultrasonic rear'],['induct','Inductive'],
-            ['colour','Colour'],['ir','IR beacon']];
-const rowEl={};
-ROWS.forEach(([k,lab])=>{
-  const d=document.createElement('div'); d.className='row';
-  d.innerHTML='<span class="dot"></span><span class="nm"></span><span class="v"></span>';
-  d.querySelector('.nm').textContent=lab;
-  $('rows').appendChild(d); rowEl[k]=d;});
-const SCOL={SEARCH:'--acc',ALIGN:'--warn',VERIFY:'--warn',PICKUP:'--good',
-            HOME:'--good',DEPOSIT:'--good',BOUNDARY:'--bad'};
-
-function paint(r,f){
-  washers.forEach((w,i)=>{
-    const m=washerMesh[i];
-    m.visible=(w!==r.carrying);
-    m.position.set(w.x, w.deposited?0.150:0.005, w.y);});
-  rover.position.set(r.x,0,r.y); rover.rotation.y=-r.th;
-  held.visible=!!r.carrying;
-  if(r.carrying){ held.material.color.set(COL[r.carrying.colour]);
-    held.position.set(S_MAGNET[0],0.040,0); }
-  pLineL.material.color.copy(f.lineL?pipOn:pipOff);
-  pLineR.material.color.copy(f.lineR?pipOn:pipOff);
-  pCol.material.color.copy(f.colour!==null?pipOn:pipOff);
-  pInd.material.color.copy(f.induct?pipOn:pipOff);
-  setCone(r,f);
-  halo.scale.setScalar(1+0.35*Math.abs(Math.sin(r.t*5)));
-  pushTrail(r.x,r.y);
-
-  $('clock').textContent='t = '+r.t.toFixed(2).padStart(5,'0')+' s';
-  $('state').textContent=r.state;
-  const c='var('+(SCOL[r.state]||'--acc')+')';
-  $('state').style.color=c; $('state').style.borderColor=c;
-  $('note').textContent=r.note;
-  const live={lineL:f.lineL,lineR:f.lineR,usL:f.usL<US_TRIP,usR:f.usR<US_TRIP,
-    usRear:f.usRear<0.30,induct:!!f.induct,colour:f.colour!==null,ir:f.ir};
-  ROWS.forEach(([k])=>{
-    rowEl[k].classList.toggle('on',!!live[k]);
-    const v=rowEl[k].querySelector('.v');
-    v.textContent=(k==='usL'||k==='usR'||k==='usRear')
-      ? Math.round(f[k]*100)+' cm' : (k==='colour'?(f.colour||''):'');});
-  const car=r.carrying;
-  $('carry').textContent=car?car.colour.toUpperCase():'nothing';
-  $('carry').style.color=car?'var(--'+car.colour+')':'var(--mute)';
-  $('tally').textContent='deposited '+washers.filter(w=>w.deposited).length
-    +' · rejected '+r.rejected.size;}
-
-// ------------------------------------------------------------- camera
-let yaw=-0.86, pitch=0.66, dist=4.35, drag=null, userZoom=false;
-const look=new THREE.Vector3(A/2,0.06,A/2);
-function placeCam(){
-  camera.position.set(look.x+dist*Math.cos(pitch)*Math.cos(yaw),
-                      look.y+dist*Math.sin(pitch),
-                      look.z+dist*Math.cos(pitch)*Math.sin(yaw));
-  camera.lookAt(look);}
-const cv=renderer.domElement;
-cv.style.touchAction='none';
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};
-  cv.setPointerCapture(e.pointerId);});
-cv.addEventListener('pointermove',e=>{ if(!drag) return;
-  yaw+=(e.clientX-drag.x)*0.006;
-  pitch=Math.max(0.12,Math.min(1.45,pitch+(e.clientY-drag.y)*0.005));
-  drag={x:e.clientX,y:e.clientY}; placeCam();});
-addEventListener('pointerup',()=>drag=null);
-cv.addEventListener('wheel',e=>{e.preventDefault(); userZoom=true;
-  dist=Math.max(1.5,Math.min(9,dist*(1+Math.sign(e.deltaY)*0.09))); placeCam();},
-  {passive:false});
-
-// a narrow pane has a narrow horizontal field, so back the camera off far
-// enough that the whole 2.44 m arena still fits across it
-function fitDist(aspect){
-  const halfV=camera.fov*Math.PI/360;
-  const halfH=Math.atan(Math.tan(halfV)*aspect);
-  return Math.max(1.78/Math.tan(halfH), 1.58/Math.tan(halfV));}
-
-function resize(){
-  const w=view.clientWidth, h=view.clientHeight;
-  if(!w||!h) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-  renderer.setSize(w,h,false);
-  camera.aspect=w/h; camera.updateProjectionMatrix();
-  if(!userZoom) dist=fitDist(camera.aspect);
-  placeCam();}
-addEventListener('resize',resize);
-
-// --------------------------------------------------------------- loop
-let r=makeRover(), speed=1, running=true, acc=0, last=performance.now();
-const DT=1/120;
-function reset(){ r=makeRover(); washers=startWashers(); buildWashers();
-  trailFill=0; trailGeo.setDrawRange(0,0); }
-$('pp').onclick=e=>{running=!running; e.target.textContent=running?'Pause':'Play';};
-$('rs').onclick=reset;
-$('sp').onclick=e=>{speed=speed===1?2:speed===2?4:1; e.target.textContent='Speed '+speed+'x';};
-$('cam').onclick=e=>{ userZoom=true;
-  if(pitch<1.3){pitch=1.44;dist=fitDist(camera.aspect)*0.86;e.target.textContent='3/4 view';}
-  else{pitch=0.66;dist=fitDist(camera.aspect);e.target.textContent='Top view';}
-  placeCam();};
-
-function frame(now){
-  requestAnimationFrame(frame);
-  const dt=Math.min(0.1,(now-last)/1000); last=now;
-  let f=sense(r,washers);
-  if(running){ acc+=dt*speed;
-    while(acc>=DT){ f=stepSim(r,washers,DT); acc-=DT; } }
-  paint(r,f);
-  renderer.render(scene,camera);}
-resize(); requestAnimationFrame(frame);
-})();
-</script>
-
+<script src="data.js?v=20261125g"></script>
+<script src="script.js?v=20261125g"></script>
 </body>
 </html>
